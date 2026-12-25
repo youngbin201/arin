@@ -1,0 +1,6 @@
+numpy
+scipy
+numba
+opencv-python-headless
+bpy==5.3.1
+playwright

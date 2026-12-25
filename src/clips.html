@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// clips.py가 여는 페이지: 뷰어의 동작을 일정한 간격으로 재생하면서 뼈 회전을 읽어 간다 (머리카락과 치마 흔들림 포함)
+import * as THREE from '../viewer/lib/three.module.min.js'; import {loadGirl} from '../viewer/girl.js'; import {POSES,HOP} from '../viewer/poses.js'; import {Spring} from '../viewer/spring.js';
+const G=await loadGirl('../viewer/girl.glb',()=>{}); G.root.updateMatrixWorld(true);
+const F=['LeftFoot','LeftToes','RightFoot','RightToes'], V=new THREE.Vector3(), rest=F.map(n=>G.bones[n].getWorldPosition(V).y), sp=new Spring(G);
+window.bake=(n,t0,frames,fps)=>{
+  const out={names:Object.keys(G.bones),q:[],h:[],speed:0}; let pz=null, go=0;
+  const at=t=>{ G.pose(POSES[n](t)); const y=F.map(k=>G.bones[k].getWorldPosition(V).clone()); let d=1e9,lo=0; y.forEach((v,i)=>{ if(v.y-rest[i]<d){ d=v.y-rest[i]; lo=i; } }); G.lift((HOP[n]?HOP[n](t):0)-d); return [y,lo]; };
+  const M=3, h=1/(fps*M), W=Math.round(8/h);
+  at(t0); sp.reset(); for(let i=W;i>0;i--){ at(Math.max(0,t0-i*h)); sp.sub(h); }
+  for(let i=0;i<frames;i++){ let y,lo; for(let k=M-1;k>=0;k--){ [y,lo]=at(t0+(i-k/M)/fps); sp.sub(h); } if(pz) go+=Math.max(0,pz[lo].z-y[lo].z); pz=y; out.q.push(out.names.map(b=>G.bones[b].quaternion.toArray())); out.h.push(G.bones.Hips.position.toArray()); }
+  out.speed=go/((frames-1)/fps); return out; };
+window.ready=true;
+</script>
